@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FanFuel | Powered by Gemini</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:ital,wght@0,600;0,700;1,800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #071120;
+            --electric-blue: #00D4FF;
+            --ipl-gold: #FFD700;
+            --coral-red: #FF4757;
+            --neon-purple: #BC13FE;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--navy);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .scoreboard-font {
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* --- STADIUM BACKGROUND --- */
+        .stadium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 20%, #1a2a44 0%, var(--navy) 70%);
+            overflow: hidden;
+        }
+
+        /* ... previous stadium styles ... */
+
+        /* --- NAVIGATION HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(7, 17, 32, 0.9), transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-family: 'Rajdhani';
+            font-weight: 800;
+            font-size: 2rem;
+            color: var(--ipl-gold);
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item {
+            font-family: 'Rajdhani';
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--electric-blue);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--electric-blue);
+            box-shadow: 0 0 10px var(--electric-blue);
+        }
+
+        /* --- PAGE CONTAINERS --- */
+        .page {
+            display: none;
+            padding-top: 100px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* --- LIVE MATCH STRIP --- */
+        .live-strip {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px 0 25px 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .live-strip::-webkit-scrollbar { display: none; }
+
+        .mini-match-card {
+            min-width: 220px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mini-match-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--electric-blue);
+            transform: translateY(-2px);
+        }
+
+        .mini-match-card.active {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 15px rgba(0, 168, 255, 0.2);
+            background: rgba(0, 168, 255, 0.05);
+        }
+
+        .mini-match-card.active::after {
+            content: 'VIEWING';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.5rem;
+            color: var(--electric-blue);
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .mini-team {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Rajdhani';
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .mini-score {
+            font-weight: 800;
+            color: var(--ipl-gold);
+        }
+
+        .mini-status {
+            font-size: 0.65rem;
+            opacity: 0.5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid var(--glass-border);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-col h4 {
+            color: var(--ipl-gold);
+            margin-bottom: 20px;
+            font-family: 'Rajdhani';
+        }
+
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 10px; opacity: 0.6; cursor: pointer; font-size: 0.9rem; }
+        .footer-links li:hover { opacity: 1; color: var(--electric-blue); }
+
+        /* ... (Keep existing component styles like cards, buttons, etc.) ... */
+
+        .crowd-texture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.3;
+        }
+
+        .floodlight {
+            position: absolute;
+            width: 2px;
+            height: 500px;
+            background: linear-gradient(to top, transparent, var(--electric-blue));
+            filter: blur(40px);
+            opacity: 0.2;
+            transform-origin: bottom;
+            animation: sweep 10s infinite alternate ease-in-out;
+        }
+
+        .floodlight:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .floodlight:nth-child(2) { right: 10%; animation-delay: -5s; }
+
+        @keyframes sweep {
+            0% { transform: rotate(-20deg); opacity: 0.1; }
+            100% { transform: rotate(20deg); opacity: 0.3; }
+        }
+
+        .particle {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .player-silhouette {
+            position: fixed;
+            bottom: -50px;
+            right: 5%;
+            width: 400px;
+            height: 600px;
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+            filter: drop-shadow(0 0 20px var(--electric-blue));
+        }
+
+        .bat-swing {
+            transform-origin: 200px 300px;
+            animation: slowSwing 4s infinite ease-in-out;
+        }
+
+        @keyframes slowSwing {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(15deg); }
+        }
+
+        /* --- UI COMPONENTS --- */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* SCOREBOARD TICKER */
+        .ticker-wrapper {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: rgba(7, 17, 32, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0, 212, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .ticker-content {
+            display: flex;
+            gap: 40px;
+            animation: tickerScroll 30s linear infinite;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--coral-red);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 10px var(--coral-red);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: 800;
+            font-style: italic;
+            color: var(--ipl-gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        /* MAIN GRID */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 0.8fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr 1fr; }
+            .grid-engagement { grid-column: span 2; }
+        }
+
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .grid-engagement { grid-column: span 1; }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .phase-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .phase-powerplay { background: var(--electric-blue); color: var(--navy); }
+        .phase-middle { background: #FF9F43; color: var(--navy); }
+        .phase-death { background: var(--coral-red); color: white; }
+
+        /* FOOD CARD */
+        .gemini-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.6rem;
+            color: var(--electric-blue);
+            border: 1px solid var(--electric-blue);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+
+        .food-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .food-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--ipl-gold);
+            transform: scale(1.02);
+        }
+
+        .food-emoji { font-size: 2.5rem; }
+        .food-info { flex: 1; }
+        .food-name { font-weight: 600; font-size: 1.1rem; color: var(--ipl-gold); }
+        .food-reason { font-size: 0.85rem; opacity: 0.7; margin: 4px 0; }
+        .food-price { font-weight: 700; font-family: 'Rajdhani'; color: var(--electric-blue); }
+
+        /* PLAYER STATS */
+        .stats-grid {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-row:last-child { border-bottom: none; }
+
+        .stat-label { opacity: 0.6; font-size: 0.7rem; text-transform: uppercase; }
+        .stat-value { font-weight: 700; font-family: 'Rajdhani'; letter-spacing: 0.5px; }
+        .active-player { color: var(--electric-blue); border-left: 2px solid var(--electric-blue); padding-left: 8px; }
+
+        .partnership-bar {
+            margin-top: 15px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .partnership-fill {
+            position: absolute;
+            height: 100%;
+            background: var(--ipl-gold);
+            box-shadow: 0 0 10px var(--ipl-gold);
+            transition: width 1s ease-in-out;
+        }
+
+        .recent-event-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 800;
+            font-family: 'Rajdhani';
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            animation: ballAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .recent-event-circle:hover {
+            transform: scale(1.2);
+            z-index: 10;
+        }
+
+        @keyframes ballAppear {
+            from { transform: scale(0) rotate(-45deg); opacity: 0; }
+            to { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .ball-dot { 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            color: rgba(255,255,255,0.4);
+        }
+
+        .ball-boundary { 
+            background: linear-gradient(135deg, #FFD700, #FFA500); 
+            color: var(--navy); 
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); 
+            border: 2px solid #fff;
+        }
+
+        .ball-boundary-6 {
+            background: linear-gradient(135deg, #FFD700, #FFD700);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+            animation: pulse-gold 2s infinite;
+        }
+
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+            50% { box-shadow: 0 0 35px rgba(255, 215, 0, 0.9); }
+            100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+        }
+
+        .ball-wicket { 
+            background: linear-gradient(135deg, #FF4757, #C0392B); 
+            color: white; 
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.4); 
+            border: 2px solid white;
+            animation: pulse-red 1s infinite alternate;
+        }
+
+        @keyframes pulse-red {
+            from { box-shadow: 0 0 10px rgba(255, 71, 87, 0.5); transform: scale(1); }
+            to { box-shadow: 0 0 25px rgba(255, 71, 87, 0.8); transform: scale(1.05); }
+        }
+
+        .ball-wide { 
+            background: rgba(87, 101, 116, 0.8); 
+            font-size: 0.7rem; 
+            border: 1px dashed rgba(255,255,255,0.3);
+        }
+
+        .recent-balls-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 10px 5px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .recent-balls-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .order-btn {
+            background: linear-gradient(135deg, var(--electric-blue), var(--neon-purple));
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.5);
+        }
+
+        /* ENGAGEMENT ZONE */
+        .commentator-bubble {
+            background: var(--electric-blue);
+            color: var(--navy);
+            padding: 12px 20px;
+            border-radius: 20px 20px 0 20px;
+            margin-top: 20px;
+            position: relative;
+            font-weight: 600;
+            font-style: italic;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .option-btn {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: var(--electric-blue);
+        }
+
+        /* TIMELINE */
+        .timeline-container {
+            margin-top: 40px;
+            padding: 20px;
+            background: var(--glass);
+            border-radius: 20px;
+        }
+
+        .timeline-track {
+            height: 60px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(to right, transparent, var(--electric-blue));
+            opacity: 0.2;
+            border-radius: 30px;
+            transition: width 1s ease;
+        }
+
+        .over-mark {
+            width: 4px;
+            height: 15px;
+            background: rgba(255,255,255,0.1);
+            position: absolute;
+        }
+
+        .marker-current {
+            width: 12px;
+            height: 30px;
+            background: var(--ipl-gold);
+            border-radius: 6px;
+            position: absolute;
+            z-index: 5;
+            box-shadow: 0 0 15px var(--ipl-gold);
+            transition: left 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-card {
+            background: var(--navy);
+            border: 2px solid var(--electric-blue);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 0 100px rgba(0, 212, 255, 0.3);
+            text-align: center;
+        }
+
+        .input-group {
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--electric-blue);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 14px;
+            color: #fff;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        /* ALERTS */
+        .event-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            z-index: 2000;
+            opacity: 0;
+            font-size: 15rem;
+            font-weight: 900;
+            font-family: 'Rajdhani';
+            font-style: italic;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .alert-wicket { color: var(--coral-red); text-shadow: 0 0 50px var(--coral-red); }
+        .alert-six { color: var(--ipl-gold); text-shadow: 0 0 50px var(--ipl-gold); }
+
+        .alert-active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* SHAKE EFFECT */
+        @keyframes shake {
+            0%, 100% { transform: translate(0, 0); }
+            10%, 30%, 50%, 70%, 90% { transform: translate(-10px, -10px); }
+            20%, 40%, 60%, 80% { transform: translate(10px, 10px); }
+        }
+
+        .shake-active {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .hidden { display: none !important; }
+
+
+
+    </style>
+</head>
+<body>
+
+    <div class="stadium-bg" id="stadium">
+        <div class="crowd-texture"></div>
+        <div class="floodlight"></div>
+        <div class="floodlight"></div>
+        <div id="particles"></div>
+        <svg class="player-silhouette" viewBox="0 0 400 600">
+            <g class="bat-swing">
+                <path d="M180,300 Q190,200 210,150 L230,160 Q215,210 205,310 Z" fill="currentColor" opacity="0.8"/>
+                <rect x="220" y="50" width="15" height="150" fill="currentColor" transform="rotate(30, 220, 50)"/>
+            </g>
+            <path d="M150,550 Q160,400 180,300 Q200,400 210,550 Z" fill="currentColor"/>
+        </svg>
+    </div>
+
+    <header>
+        <div class="logo">
+            <span style="color: var(--electric-blue)">FAN</span>FUEL
+        </div>
+        <nav class="nav-links">
+            <div class="nav-item active" onclick="navigate('stadium')">Stadium</div>
+            <div class="nav-item" onclick="navigate('fixtures')">Fixtures</div>
+            <div class="nav-item" onclick="navigate('menu')">Food Lab</div>
+            <div class="nav-item" onclick="navigate('leaderboard')">Fans</div>
+        </nav>
+        <div style="display: flex; gap: 15px;">
+             <button class="order-btn" style="background: rgba(255,255,255,0.1); box-shadow: none;" onclick="els.modal.classList.remove('hidden')">Settings</button>
+        </div>
+    </header>
+
+    <div class="event-alert" id="event-alert"></div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h2 style="font-size: 2.5rem; color: var(--ipl-gold)">FanFuel Entry</h2>
+            <p style="opacity: 0.7; margin-top: 10px;">Enter your fan identity and credentials to enter the stadium.</p>
+            
+            <div class="input-group">
+                <label>Fan Username</label>
+                <input type="text" id="fan-user" placeholder="e.g. StrikeMaster_99">
+            </div>
+
+            <div class="input-group">
+                <label>Fan Password</label>
+                <input type="password" id="fan-pass" placeholder="Enter stadium password">
+            </div>
+
+            <div class="input-group">
+                <label>CricAPI Key</label>
+                <input type="text" id="cric-key" placeholder="Enter CricAPI.com V1 Key">
+            </div>
+
+            <div class="input-group">
+                <label>Gemini API Key</label>
+                <input type="password" id="gemini-key" placeholder="Enter Gemini Flash API Key">
+            </div>
+
+            <button id="start-btn" class="order-btn" style="width: 100%; margin-top: 30px; padding: 18px; font-size: 1.2rem;">
+                START WATCH PARTY
+            </button>
+            <p style="font-size: 0.7rem; opacity: 0.4; margin-top: 15px;">Identity and keys are saved strictly in local storage.</p>
+        </div>
+    </div>
+
+    <div id="page-stadium" class="page active">
+        <div class="app-container">
+            <div id="live-match-strip" class="live-strip">
+                <!-- Mini cards injected here -->
+            </div>
+            <div class="main-grid">
+                <!-- MATCH STATE CARD -->
+                <div class="card">
+                    <div id="match-phase" class="phase-badge phase-powerplay">POWERPLAY</div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <h3 id="batting-team" style="font-size: 1.8rem; color: var(--electric-blue)">TEAM NAME</h3>
+                            <div id="score" class="score-display">000/0</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                        <div style="border-left: 2px solid var(--electric-blue); padding-left: 10px;">
+                            <span style="font-size: 0.7rem; opacity: 0.6; display: block; text-transform: uppercase;">Overs</span>
+                            <span id="overs" style="font-family: 'Rajdhani'; font-size: 1.5rem;">0.0</span>
+                        </div>
+                        <div style="border-left: 2px solid var(--ipl-gold); padding-left: 10px;">
+                            <span style="font-size: 0.7rem; opacity: 0.6; display: block; text-transform: uppercase;">CRR</span>
+                            <span id="crr" style="font-family: 'Rajdhani'; font-size: 1.5rem;">0.00</span>
+                        </div>
+                        <div style="border-left: 2px solid var(--neon-purple); padding-left: 10px;">
+                            <span style="font-size: 0.7rem; opacity: 0.6; display: block; text-transform: uppercase;">PROJ.</span>
+                            <span id="proj-score" style="font-family: 'Rajdhani'; font-size: 1.5rem;">0</span>
+                        </div>
+                    </div>
+
+                    <div id="target-info" class="hidden" style="margin-top: 15px; background: rgba(255, 71, 87, 0.1); padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 71, 87, 0.2);">
+                        <span style="font-size: 0.7rem; opacity: 0.8; text-transform: uppercase;">Target: </span>
+                        <span id="target-score" style="font-family: 'Rajdhani'; font-weight: 800; color: var(--coral-red);">200</span>
+                        <span style="font-size: 0.7rem; opacity: 0.8; margin-left:10px;"> RRR: </span>
+                        <span id="rrr-val" style="font-family: 'Rajdhani'; font-weight: 800; color: var(--coral-red);">9.5</span>
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                            <span style="font-size: 0.7rem; opacity: 0.6; text-transform: uppercase;">Batting</span>
+                            <span id="partnership-val" style="font-size: 0.7rem; font-weight: 700; color: var(--ipl-gold);">PARTNERSHIP: 0(0)</span>
+                        </div>
+                        <div id="batter-stats" class="stats-grid" style="margin-top:0;">
+                            <div class="stat-card active-player" style="grid-column: span 2;">
+                                <span class="stat-label">Waiting for Match...</span>
+                                <span class="stat-value">0(0)</span>
+                            </div>
+                        </div>
+                        <div class="partnership-bar">
+                            <div id="partnership-fill" class="partnership-fill" style="width: 0%"></div>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <span style="font-size: 0.7rem; opacity: 0.6; display: block; text-transform: uppercase; margin-bottom: 5px;">Bowling</span>
+                            <div id="bowler-stats">
+                                <div class="stat-row">
+                                    <span class="stat-label">Bowler Name</span>
+                                    <span class="stat-value">0-0 (0.0)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <span style="font-size: 0.7rem; opacity: 0.6; display: block; text-transform: uppercase; margin-bottom: 10px;">Recent Balls</span>
+                        <div id="recent-balls" class="recent-balls-container">
+                            <div class="recent-event-circle ball-dot">?</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI FOOD ZONE -->
+                <div class="card" id="food-card">
+                    <div class="gemini-badge">Powered by Gemini</div>
+                    <h3 style="margin-bottom: 20px; font-size: 1.5rem; color: var(--ipl-gold)">FanFuel AI Snack Lab</h3>
+                    <div id="food-recommendations">
+                        <!-- Skeletons -->
+                        <div class="food-item skeleton" style="height: 80px; width: 100%;"></div>
+                        <div class="food-item skeleton" style="height: 80px; width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- ENGAGEMENT ZONE -->
+                <div class="card grid-engagement" id="engagement-card">
+                    <h3 style="margin-bottom: 15px; font-size: 1.5rem; color: var(--electric-blue)">Fan Zone Engagement</h3>
+                    <div id="engagement-content">
+                        <p style="opacity: 0.6; font-size: 0.9rem;">Waiting for Gemini to analyze the crowd mood...</p>
+                    </div>
+                    <div id="commentator-box"></div>
+                </div>
+            </div>
+
+            <!-- TIMELINE -->
+            <div class="timeline-container">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-family: 'Rajdhani';">
+                    <span>INNINGS TIMELINE (20 OVERS)</span>
+                    <span id="venue-text" style="color: var(--electric-blue)">VENUE INFO</span>
+                </div>
+                <div class="timeline-track" id="timeline-track">
+                    <div class="timeline-progress" id="timeline-progress" style="width: 0%"></div>
+                    <div class="marker-current" id="marker-current" style="left: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-fixtures" class="page">
+        <div class="app-container">
+            <h2 style="font-size: 3rem; color: var(--ipl-gold); margin-bottom: 40px;">Tournament Schedule</h2>
+            <div id="fixtures-list" style="display: grid; gap: 20px;">
+                <!-- Wireframe list -->
+                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="scoreboard-font" style="font-size: 1.5rem;">RCB vs MI</div>
+                    <div style="text-align: right">
+                        <div style="opacity: 0.6">MAY 08, 2026</div>
+                        <div style="color: var(--electric-blue)">WANKHEDE STADIUM</div>
+                    </div>
+                </div>
+                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="scoreboard-font" style="font-size: 1.5rem;">CSK vs KKR</div>
+                    <div style="text-align: right">
+                        <div style="opacity: 0.6">MAY 09, 2026</div>
+                        <div style="color: var(--electric-blue)">MA CHIDAMBARAM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-menu" class="page">
+        <div class="app-container">
+             <h2 style="font-size: 3rem; color: var(--ipl-gold); margin-bottom: 40px;">The AI Food Lab</h2>
+             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                 <div class="card">
+                     <div style="font-size: 3rem;">🍔</div>
+                     <h3 style="color: var(--electric-blue)">Powerplay Burgers</h3>
+                     <p style="opacity: 0.6; margin: 10px 0;">Heavy fuel for the first 6 overs.</p>
+                     <div class="food-price">₹249</div>
+                 </div>
+                 <div class="card">
+                     <div style="font-size: 3rem;">🍕</div>
+                     <h3 style="color: var(--electric-blue)">Innings Break Pizza</h3>
+                     <p style="opacity: 0.6; margin: 10px 0;">Shareable feast for the group.</p>
+                     <div class="food-price">₹599</div>
+                 </div>
+             </div>
+        </div>
+    </div>
+
+    <div id="page-leaderboard" class="page">
+        <div class="app-container">
+             <h2 style="font-size: 3rem; color: var(--ipl-gold); margin-bottom: 40px;">Fan Leaderboard</h2>
+             <div class="card">
+                 <table style="width: 100%; border-collapse: collapse;">
+                     <thead>
+                         <tr style="text-align: left; border-bottom: 1px solid var(--glass-border);">
+                             <th style="padding: 15px;">RANK</th>
+                             <th style="padding: 15px;">FAN ID</th>
+                             <th style="padding: 15px;">POINTS</th>
+                         </tr>
+                     </thead>
+                     <tbody>
+                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                             <td style="padding: 15px; color: var(--ipl-gold)">#1</td>
+                             <td style="padding: 15px;">CricketMadness88</td>
+                             <td style="padding: 15px; font-family: 'Rajdhani'; font-weight: 700;">12,450</td>
+                         </tr>
+                         <tr>
+                             <td style="padding: 15px; color: silver;">#2</td>
+                             <td style="padding: 15px;">SixerKing_23</td>
+                             <td style="padding: 15px; font-family: 'Rajdhani'; font-weight: 700;">11,200</td>
+                         </tr>
+                     </tbody>
+                 </table>
+             </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-col">
+            <div class="logo" style="margin-bottom: 20px;">
+                <span style="color: var(--electric-blue)">FAN</span>FUEL
+            </div>
+            <p style="opacity: 0.5; line-height: 1.6;">The ultimate AI-powered companion for IPL fans. Get real-time match insights, mood-based food recommendations, and engage with the global fan community in a cinematic stadium experience.</p>
+        </div>
+        <div class="footer-col" style="margin-left: 40px;">
+            <h4>Navigation</h4>
+            <ul class="footer-links">
+                <li onclick="navigate('stadium')">Live Stadium</li>
+                <li onclick="navigate('fixtures')">Schedules</li>
+                <li onclick="navigate('menu')">Food Lab</li>
+                <li onclick="navigate('leaderboard')">Leaderboard</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Support</h4>
+             <ul class="footer-links">
+                <li>Privacy Policy</li>
+                <li>Terms of Fan Service</li>
+                <li>API Status</li>
+                <li>Help Center</li>
+            </ul>
+        </div>
+    </footer>
+
+
+
+    <script>
+        // --- CONSTANTS & STATE ---
+        let CRIC_KEY = localStorage.getItem('cric_key') || '';
+        let GEMINI_KEY = localStorage.getItem('gemini_key') || 'AIzaSyDOz8vZutCbKS0TIUzMU9cFyNK1cl7rE7g';
+        let USERNAME = localStorage.getItem('fan_user') || '';
+        let PASSWORD = localStorage.getItem('fan_pass') || '';
+        
+        let currentState = {
+            match: null,
+            matchDetails: null, // New detailed info
+            lastScore: null,
+            lastWickets: 0,
+            lastBalls: [],
+            foodRecommendations: [],
+            engagement: null,
+            hype: "",
+            isFetchingGemini: false,
+            pollCount: 0
+        };
+
+        // DOM elements
+        const els = {
+            modal: document.getElementById('settings-modal'),
+            startBtn: document.getElementById('start-btn'),
+            userInput: document.getElementById('fan-user'),
+            passInput: document.getElementById('fan-pass'),
+            cricInput: document.getElementById('cric-key'),
+            geminiInput: document.getElementById('gemini-key'),
+            score: document.getElementById('score'),
+            battingTeam: document.getElementById('batting-team'),
+            overs: document.getElementById('overs'),
+            crr: document.getElementById('crr'),
+            phase: document.getElementById('match-phase'),
+            recentBalls: document.getElementById('recent-balls'),
+            batterStats: document.getElementById('batter-stats'),
+            bowlerStats: document.getElementById('bowler-stats'),
+            partnershipVal: document.getElementById('partnership-val'),
+            partnershipFill: document.getElementById('partnership-fill'),
+            projScore: document.getElementById('proj-score'),
+            targetInfo: document.getElementById('target-info'),
+            targetScore: document.getElementById('target-score'),
+            rrrVal: document.getElementById('rrr-val'),
+            liveStrip: document.getElementById('live-match-strip'),
+            foodZone: document.getElementById('food-recommendations'),
+            engagementZone: document.getElementById('engagement-content'),
+            commentatorBox: document.getElementById('commentator-box'),
+            marker: document.getElementById('marker-current'),
+            progress: document.getElementById('timeline-progress'),
+            venue: document.getElementById('venue-text'),
+            alert: document.getElementById('event-alert')
+        };
+
+        // --- NAVIGATION LOGIC ---
+        function navigate(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Show target page
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            // Update nav links
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.classList.remove('active');
+                if(link.innerText.toLowerCase().includes(pageId) || 
+                   (pageId === 'stadium' && link.innerText === 'Stadium') ||
+                   (pageId === 'menu' && link.innerText === 'Food Lab') ||
+                   (pageId === 'leaderboard' && link.innerText === 'Fans')) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- BACKGROUND FX ---
+        function initBackground() {
+            const container = document.getElementById('particles');
+            for(let i=0; i<30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.width = Math.random() * 4 + 'px';
+                p.style.height = p.style.width;
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(p);
+            }
+
+            // Timeline notches
+            const track = document.getElementById('timeline-track');
+            for(let i=0; i<=20; i++) {
+                const notch = document.createElement('div');
+                notch.className = 'over-mark';
+                notch.style.left = (i * 5) + '%';
+                if(i % 5 === 0) {
+                    notch.style.height = '25px';
+                    notch.style.background = 'rgba(255,255,255,0.4)';
+                    const label = document.createElement('span');
+                    label.innerText = i;
+                    label.style.position = 'absolute';
+                    label.style.top = '30px';
+                    label.style.left = '-5px';
+                    label.style.fontSize = '0.7rem';
+                    notch.appendChild(label);
+                }
+                track.appendChild(notch);
+            }
+        }
+
+        // --- API LOGIC ---
+        async function fetchMatchData() {
+            if(!CRIC_KEY) return;
+            try {
+                const res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRIC_KEY}`);
+                const data = await res.json();
+                
+                if (data.status !== "success") {
+                    console.error("CricAPI Error:", data.reason || data.status);
+                    if (data.reason && data.reason.toLowerCase().includes("v1 key")) {
+                         // Alert user about key type
+                         console.warn("Using V1 Key? Ensure it matches path.");
+                    }
+                    return;
+                }
+
+                if (!data.data || !Array.isArray(data.data)) return;
+                
+                const matches = data.data.filter(m => m.matchStarted && !m.matchEnded);
+                
+                renderLiveStrip(matches);
+
+                if(matches.length > 0) {
+                    // Selection logic
+                    if (!currentState.match || !matches.find(m => m.id === currentState.match.id)) {
+                        selectMatch(matches[0]);
+                    } else {
+                        const updated = matches.find(m => m.id === currentState.match.id);
+                        if (updated) selectMatch(updated);
+                    }
+                } else {
+                    els.foodZone.innerHTML = '<div class="card">NO LIVE MATCHES • CHECK SCHEDULES</div>';
+                }
+            } catch (err) {
+                console.error("Match Fetch Error:", err);
+            }
+        }
+
+        function renderLiveStrip(matches) {
+            if (!els.liveStrip) return;
+            if (!matches || matches.length === 0) {
+                els.liveStrip.innerHTML = '<div style="opacity: 0.4; font-size: 0.8rem; padding: 10px;">Searching for live action...</div>';
+                return;
+            }
+
+            els.liveStrip.innerHTML = matches.map(m => {
+                const isActive = currentState.match && m.id === currentState.match.id;
+                
+                let score = 'Live';
+                if (m.score && m.score.length > 0) {
+                    const latest = m.score[m.score.length - 1];
+                    score = `${latest.r || 0}/${latest.w || 0}`;
+                }
+                
+                const team1 = m.teams && m.teams[0] ? m.teams[0] : 'Team A';
+                const team2 = m.teams && m.teams[1] ? m.teams[1] : 'Team B';
+
+                return `
+                    <div class="mini-match-card ${isActive ? 'active' : ''}" onclick="selectMatchById('${m.id}')">
+                        <div class="mini-team">
+                            <span>${team1}</span>
+                            <span class="mini-score">${score}</span>
+                        </div>
+                        <div class="mini-team" style="opacity: 0.7">
+                            <span>${team2}</span>
+                        </div>
+                        <div class="mini-status">${m.status || 'Match Started'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.selectMatchById = async (id) => {
+            try {
+                const res = await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${CRIC_KEY}`);
+                const data = await res.json();
+                const match = data.data.find(m => m.id === id);
+                if (match) selectMatch(match);
+            } catch (e) { console.error(e); }
+        };
+
+        function selectMatch(match) {
+            updateUI(match);
+            checkEvents(match);
+            if (match.id && (!currentState.matchDetails || currentState.matchDetails.id !== match.id)) {
+                fetchMatchIdInfo(match.id);
+            }
+        }
+
+        async function fetchMatchIdInfo(matchId) {
+            if (!CRIC_KEY || !matchId) return;
+            try {
+                const res = await fetch(`https://api.cricapi.com/v1/match_info?apikey=${CRIC_KEY}&id=${matchId}`);
+                const data = await res.json();
+                if (data.status === "success") {
+                    currentState.matchDetails = data.data;
+                    renderDetailedStats(data.data);
+                }
+            } catch (err) {
+                console.error("Match Info Error:", err);
+            }
+        }
+
+        function renderDetailedStats(details) {
+            if (!details) return;
+            
+            // CricAPI scorecard extraction with safe checks
+            let batters = [];
+            let bowlers = [];
+            
+            if (details.scorecard && Array.isArray(details.scorecard)) {
+                // Try to find the active innings (current batting team is usually first or based on status)
+                const currentInnings = details.scorecard[details.scorecard.length - 1]; 
+                if (currentInnings) {
+                    batters = currentInnings.batting || [];
+                    bowlers = currentInnings.bowling || [];
+                }
+            } else {
+                batters = details.batting || [];
+                bowlers = details.bowling || [];
+            }
+            
+            if (batters && batters.length > 0) {
+                const currentBatters = batters.filter(b => b.dismissal === 'not out').slice(0, 2);
+                if (currentBatters.length > 0) {
+                    els.batterStats.innerHTML = currentBatters.map(b => `
+                        <div class="stat-card active-player">
+                            <div class="stat-label">${b.name || 'Batsman'}</div>
+                            <div class="stat-value">${b.r || 0}<small>(${b.b || 0})</small></div>
+                            <div style="font-size: 0.6rem; opacity: 0.6;">SR: ${b.b > 0 ? ((b.r/b.b)*100).toFixed(1) : '0.0'}</div>
+                        </div>
+                    `).join('');
+
+                    const pRuns = currentBatters.reduce((sum, b) => sum + (parseInt(b.r) || 0), 0);
+                    const pBalls = currentBatters.reduce((sum, b) => sum + (parseInt(b.b) || 0), 0);
+                    els.partnershipVal.innerText = `PARTNERSHIP: ${pRuns}(${pBalls})`;
+                    els.partnershipFill.style.width = `${Math.min(pRuns, 100)}%`;
+                }
+            }
+
+            if (bowlers && bowlers.length > 0) {
+                const currentBowler = bowlers[bowlers.length - 1]; 
+                if (currentBowler) {
+                    els.bowlerStats.innerHTML = `
+                        <div class="stat-row">
+                            <span class="stat-label">${currentBowler.name || 'Bowler'}</span>
+                            <span class="stat-value">${currentBowler.w || 0}-${currentBowler.r || 0} <small>(${currentBowler.o || 0})</small></span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function updateUI(match) {
+            if (!match) return;
+            currentState.match = match;
+            
+            // Score processing
+            let mainScore = "Live";
+            let r = 0, w = 0, o = 0;
+            
+            if(match.score && Array.isArray(match.score) && match.score.length > 0) {
+                const active = match.score[match.score.length - 1]; 
+                r = parseInt(active.r) || 0; 
+                w = parseInt(active.w) || 0; 
+                o = parseFloat(active.o) || 0;
+                mainScore = `${r}/${w}`;
+            } else {
+                mainScore = match.status || "Match Started";
+            }
+
+            els.score.innerText = mainScore;
+            
+            const team1 = match.teams && match.teams[0] ? match.teams[0] : 'Team A';
+            els.battingTeam.innerText = team1;
+            
+            els.overs.innerText = o;
+            els.venue.innerText = match.venue || "Stadium Central";
+
+            // CRR calculation
+            const crr = match.crr || (o > 0 ? (r / o).toFixed(2) : "0.00");
+            els.crr.innerText = crr;
+            
+            // Projected Score
+            if (o > 0) {
+                const projected = Math.round(parseFloat(crr) * 20);
+                els.projScore.innerText = projected;
+            }
+
+            // Target / RRR (Second Innings)
+            if (match.score && Array.isArray(match.score) && match.score.length > 1) {
+                const firstInnings = match.score[0];
+                const target = (parseInt(firstInnings.r) || 0) + 1;
+                const remainingOvers = 20 - o;
+                const runsNeeded = target - r;
+                const rrr = remainingOvers > 0 ? (runsNeeded / remainingOvers).toFixed(2) : "0.00";
+                
+                els.targetInfo.classList.remove('hidden');
+                els.targetScore.innerText = target;
+                els.rrrVal.innerText = rrr;
+            } else {
+                els.targetInfo.classList.add('hidden');
+            }
+
+            // Phase detection
+            const currentOver = parseFloat(o);
+            if(currentOver < 6) {
+                els.phase.innerText = "POWERPLAY";
+                els.phase.className = "phase-badge phase-powerplay";
+            } else if (currentOver >= 16) {
+                els.phase.innerText = "DEATH OVERS";
+                els.phase.className = "phase-badge phase-death";
+            } else {
+                els.phase.innerText = "MIDDLE OVERS";
+                els.phase.className = "phase-badge phase-middle";
+            }
+
+            // Timeline
+            const progress = (currentOver / 20) * 100;
+            if(els.marker) els.marker.style.left = `calc(${progress}% - 6px)`;
+            if(els.progress) els.progress.style.width = `${progress}%`;
+
+            // Recent Balls Rendering
+            renderRecentBalls(match.recent || []);
+        }
+
+        function renderRecentBalls(balls) {
+            const displayBalls = balls.length > 0 ? balls : ['0', '1', 'wd', '4', 'W', '6', '1', '2'];
+            
+            els.recentBalls.innerHTML = displayBalls.map((ball, index) => {
+                let colorClass = 'ball-dot';
+                let iconContent = ball;
+                const bStr = ball.toString().toLowerCase().trim();
+
+                if (bStr === '4') {
+                    colorClass = 'ball-boundary';
+                    iconContent = '⚡ 4';
+                } else if (bStr === '6') {
+                    colorClass = 'ball-boundary ball-boundary-6';
+                    iconContent = '🔥 6';
+                } else if (bStr.includes('w') && !bStr.includes('wd')) {
+                    colorClass = 'ball-wicket';
+                    iconContent = '☝️ W';
+                } else if (bStr.includes('wd') || bStr.includes('nb')) {
+                    colorClass = 'ball-wide';
+                    iconContent = bStr.toUpperCase();
+                } else if (bStr === '0' || bStr === '.') {
+                    iconContent = '•';
+                }
+                
+                return `<div class="recent-event-circle ${colorClass}" style="animation-delay: ${index * 0.1}s">${iconContent}</div>`;
+            }).join('');
+        }
+
+        function checkEvents(match) {
+            const active = match.score ? match.score[match.score.length - 1] : null;
+            if(!active) return;
+
+            const currentWickets = active.w;
+            const currentScore = active.r;
+
+            // Trigger animations
+            if(currentWickets > currentState.lastWickets) {
+                triggerAlert('WICKET!', 'alert-wicket');
+                triggerGemini('wicket');
+            }
+            
+            if(currentState.lastScore && (currentScore - currentState.lastScore >= 6)) {
+                triggerAlert('SIXER!', 'alert-six');
+                triggerGemini('six');
+            }
+
+            currentState.lastWickets = currentWickets;
+            currentState.lastScore = currentScore;
+            
+            // Periodic Gemini (every 5 polls)
+            currentState.pollCount++;
+            if(currentState.pollCount % 10 === 0) triggerGemini('milestone');
+        }
+
+        function triggerAlert(text, className) {
+            els.alert.innerText = text;
+            els.alert.className = `event-alert ${className} alert-active`;
+            document.body.classList.add('shake-active');
+            
+            setTimeout(() => {
+                els.alert.classList.remove('alert-active');
+                document.body.classList.remove('shake-active');
+            }, 2500);
+        }
+
+        // --- GEMINI AI INTEGRATION ---
+        async function triggerGemini(event) {
+            if(!GEMINI_KEY || currentState.isFetchingGemini || !currentState.match) return;
+            
+            currentState.isFetchingGemini = true;
+            showFoodSkeleton();
+
+            const match = currentState.match;
+            const scoreArr = match.score || [];
+            const currentInning = scoreArr.length > 0 ? scoreArr[scoreArr.length - 1] : { r: 0, w: 0, o: 0 };
+            
+            const prompt = `Match: ${match.name || "Unknown Match"}
+            Venue: ${match.venue || "TBA"}
+            Score: ${currentInning.r}/${currentInning.w}
+            Overs: ${currentInning.o}
+            Wickets: ${currentInning.w}
+            Phase: ${els.phase ? els.phase.innerText : "UNKNOWN"}
+            Current Run Rate: ${els.crr ? els.crr.innerText : "0.00"}
+            Required Run Rate: ${match.rrr || '6.0'}
+            Last Event: ${event}
+            Fan Mood Estimate: ${event === 'wicket' ? 'Stressed/Shocked' : 'Hyped/Electric'}
+            Time of Day: Night Party
+            Group Size: 4-8`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `System: You are FanFuel AI, an expert in Indian food, IPL cricket, sports psychology, and fan engagement. Always respond ONLY in valid JSON.
+                        User: ${prompt}
+                        Recommend:
+                        1. 3 food/snack combos matching current fan emotions
+                        2. One fan engagement activity/game
+                        3. One commentator-style hype line
+                        Respond ONLY in this JSON format:
+                        {
+                            "trigger": "${event}",
+                            "foods": [
+                                { "name": "", "emoji": "", "reason": "", "price_inr": 0 }
+                            ],
+                            "engagement": {
+                                "type": "quiz|poll|prediction|puzzle",
+                                "question": "",
+                                "options": []
+                            },
+                            "hype": ""
+                        }`}]}]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates.length > 0 && data.candidates[0].content) {
+                    let aiText = data.candidates[0].content.parts[0].text;
+                    const cleanJson = aiText.replace(/```json|```/g, '').trim();
+                    try {
+                        const aiResponse = JSON.parse(cleanJson);
+                        updateAIContent(aiResponse);
+                    } catch (pErr) {
+                        console.error("JSON Parse Error:", pErr, cleanJson);
+                        els.commentatorBox.innerHTML = `<div class="commentator-bubble">AI is calibrating the hype...</div>`;
+                    }
+                } else {
+                    console.error("Gemini Error: Invalid response format", data);
+                    els.foodZone.innerHTML = '<div class="card" style="border: 1px solid var(--coral-red);">AI BUSY • THOUGHTS BLOCKED</div>';
+                }
+            } catch (err) {
+                console.error("Gemini Error:", err);
+                els.foodZone.innerHTML = '<div class="card" style="border: 1px solid red;">AI OFFLINE - Check Key</div>';
+            } finally {
+                currentState.isFetchingGemini = false;
+            }
+        }
+
+        function showFoodSkeleton() {
+            els.foodZone.innerHTML = `
+                <div class="food-item skeleton" style="height: 80px; width: 100%;"></div>
+                <div class="food-item skeleton" style="height: 80px; width: 100%;"></div>
+                <div class="food-item skeleton" style="height: 80px; width: 100%;"></div>
+            `;
+        }
+
+        function updateAIContent(data) {
+            if (!data) return;
+            
+            // Food
+            els.foodZone.innerHTML = '';
+            if (data.foods && Array.isArray(data.foods)) {
+                data.foods.forEach(food => {
+                    if (!food) return;
+                    const item = document.createElement('div');
+                    item.className = 'food-item';
+                    item.innerHTML = `
+                        <div class="food-emoji">${food.emoji || '🍕'}</div>
+                        <div class="food-info">
+                            <div class="food-name">${food.name || 'Snack Combo'}</div>
+                            <div class="food-reason">${food.reason || 'Perfect for the match mood.'}</div>
+                            <div class="food-price">₹${food.price_inr || 199}</div>
+                        </div>
+                        <button class="order-btn">ORDER</button>
+                    `;
+                    els.foodZone.appendChild(item);
+                });
+            }
+
+            // Engagement
+            if (data.engagement && data.engagement.question) {
+                els.engagementZone.innerHTML = `
+                    <div style="font-weight: 700; color: var(--ipl-gold); margin-bottom: 10px;">
+                        ${(data.engagement.type || 'Poll').toUpperCase()}:
+                    </div>
+                    <div style="font-size: 1.1rem; margin-bottom: 15px;">${data.engagement.question}</div>
+                `;
+                if (data.engagement.options && Array.isArray(data.engagement.options)) {
+                    data.engagement.options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = 'option-btn';
+                        btn.innerText = opt;
+                        btn.onclick = () => {
+                            btn.style.background = 'var(--electric-blue)';
+                            btn.style.color = 'var(--navy)';
+                            alert('Vote Registered in Fan Zone!');
+                        };
+                        els.engagementZone.appendChild(btn);
+                    });
+                }
+            }
+
+            // Hype
+            if (data.hype) {
+                els.commentatorBox.innerHTML = `<div class="commentator-bubble">${data.hype}</div>`;
+            }
+        }
+
+        // --- APP FLOW ---
+        els.startBtn.onclick = () => {
+            USERNAME = els.userInput.value;
+            PASSWORD = els.passInput.value;
+            CRIC_KEY = els.cricInput.value;
+            GEMINI_KEY = els.geminiInput.value;
+            
+            localStorage.setItem('fan_user', USERNAME);
+            localStorage.setItem('fan_pass', PASSWORD);
+            localStorage.setItem('cric_key', CRIC_KEY);
+            localStorage.setItem('gemini_key', GEMINI_KEY);
+            
+            els.modal.classList.add('hidden');
+            startPolling();
+        };
+
+        function startPolling() {
+            fetchMatchData();
+            setInterval(fetchMatchData, 30000);
+            
+            // Initial AI trigger
+            setTimeout(() => triggerGemini('stadium_arrival'), 1000);
+        }
+
+
+
+        // Init
+        window.onload = () => {
+            initBackground();
+            
+            // Pre-fill keys
+            els.userInput.value = USERNAME;
+            els.passInput.value = PASSWORD;
+            els.cricInput.value = CRIC_KEY;
+            els.geminiInput.value = GEMINI_KEY;
+
+            if(!CRIC_KEY || !GEMINI_KEY || !USERNAME) {
+                els.modal.classList.remove('hidden');
+            } else {
+                startPolling();
+            }
+        };
+
+        // UI Interactions
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+            document.getElementById('stadium').style.transform = `scale(1.05) translate(${x}px, ${y}px)`;
+        });
+
+    </script>
+</body>
+</html>
