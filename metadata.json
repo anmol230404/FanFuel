@@ -1,6 +1,12 @@
 {
-  "name": "Remix: FanFuel",
-  "description": "AI-powered IPL watch-party companion with live tracking and mood-based food recommendations.",
-  "requestFramePermissions": [],
-  "majorCapabilities": []
+  "name": "FanFuel",
+  "description": "AI-powered IPL watch-party companion featuring real-time score updates, mood-based Indian snack recommendations by Gemini, and immersive stadium UI.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI-powered recommendations",
+    "Real-time score tracking"
+  ]
 }

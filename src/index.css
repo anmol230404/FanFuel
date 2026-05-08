@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rajdhani", sans-serif;
+
+  --color-navy: #071120;
+  --color-electric-blue: #00D4FF;
+  --color-ipl-gold: #FFD700;
+  --color-coral-red: #FF4757;
+  --color-neon-purple: #BC13FE;
+}
+
+@layer base {
+  body {
+    @apply bg-navy text-white font-sans min-h-screen overflow-x-hidden;
+  }
+
+  h1, h2, h3, .scoreboard-font {
+    @apply font-display uppercase font-bold;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/5 border border-white/10 backdrop-blur-md;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:translate-y-[-4px] hover:border-electric-blue/40 hover:bg-white/10;
+  }
+
+  .live-dot {
+    @apply w-2.5 h-2.5 bg-coral-red rounded-full inline-block shadow-[0_0_10px_#FF4757] animate-pulse;
+  }
+}
+
+/* Stadium background from index.html concept */
+.stadium-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 20%, #1a2a44 0%, #071120 70%);
+  overflow: hidden;
+}
+
+.floodlight {
+  position: absolute;
+  width: 2px;
+  height: 500px;
+  background: linear-gradient(to top, transparent, #00D4FF);
+  filter: blur(40px);
+  opacity: 0.15;
+  transform-origin: bottom;
+  animation: sweep 12s infinite alternate ease-in-out;
+}
+
+@keyframes sweep {
+  0% { transform: rotate(-20deg); opacity: 0.1; }
+  100% { transform: rotate(20deg); opacity: 0.25; }
+}
+
+.particles {
+  position: absolute;
+  pointer-events: none;
+}
